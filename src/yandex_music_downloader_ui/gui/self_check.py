@@ -97,7 +97,11 @@ def run(report: Path | None = None) -> int:
     if report is not None:
         report.write_text(text, encoding="utf-8")
     if sys.stdout is not None:
-        sys.stdout.write(text)
+        try:
+            sys.stdout.write(text)
+        except UnicodeEncodeError:  # консоль не в UTF-8: пусть будут «?», но без падения
+            encoding = sys.stdout.encoding or "ascii"
+            sys.stdout.write(text.encode(encoding, "replace").decode(encoding))
     return 1 if failed else 0
 
 

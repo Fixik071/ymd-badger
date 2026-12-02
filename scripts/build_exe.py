@@ -21,6 +21,11 @@ import sys
 import time
 from pathlib import Path
 
+# Консоль может быть не в UTF-8 (на машинах GitHub — cp1252): русский текст не должен ронять сборку.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
